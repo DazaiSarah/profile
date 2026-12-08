@@ -86,6 +86,22 @@
                     </div>
                 </div>
 
+                <!-- 秘密のコラム欄（500枚で解放） -->
+                <div id="secret-column" class="hidden bg-warning/10 p-4 rounded-xl border border-warning/50">
+                    <h2 class="text-sm font-bold text-warning mb-2">✨ 実は……</h2>
+                    <div class="card bg-base-100 border border-warning/30 shadow-sm">
+                        <div class="card-body p-4 gap-2">
+                            <h3 class="card-title text-lg font-bold text-warning">秘密のプロフィール</h3>
+                            <p class="text-sm text-base-content/80 leading-relaxed">実は昔、島根と広島に住んでいました……</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 秘密のコラムの匂わせ表示（500枚未満のときに表示） -->
+                <div id="secret-hint" class="bg-base-200 p-4 rounded-xl border border-base-300 border-dashed text-center">
+                    <p class="text-xs font-bold text-base-content/60">🔒 スロットでコインを <span class="text-warning">500枚</span> 集めると、秘密のコラムが解放されます……？</p>
+                </div>
+
                 <!-- 5. ジャグラー風ミニスロット（本格版） -->
                 <div class="divider my-0"></div> <!-- 区切り線を表示する -->
                 <div class="bg-neutral text-neutral-content p-3 sm:p-4 rounded-2xl border-2 border-warning shadow-xl flex flex-col gap-3"> <!-- スロット筐体風の枠 -->
@@ -115,10 +131,10 @@
                         </div> <!-- REG回数の枠を閉じる -->
                     </div> <!-- ステータスバーを閉じる -->
 
-                    <!-- モード表示＆お助けおじさんアシスト枠 -->
-                    <div class="flex items-center justify-between gap-2 px-1"> <!-- モードバッジとコイン補充ボタンの枠 -->
+                    <!-- モード表示＆コインリセットボタン枠 -->
+                    <div class="flex items-center justify-between gap-2 px-1"> <!-- モードバッジとコインリセットボタンの枠 -->
                         <span id="mode-badge" class="badge badge-outline text-warning border-warning/60 text-xs font-bold py-3">通常モード (BET: 3枚)</span> <!-- 現在のゲームモード表示 -->
-                        <button id="refill-btn" type="button" class="btn btn-xs btn-outline btn-warning">🪙 +100枚補充</button> <!-- コインを補充するボタン -->
+                        <button id="refill-btn" type="button" class="btn btn-xs btn-outline btn-warning">🔄 枚数をリセット</button> <!-- コインを100枚にリセットするボタン -->
                     </div> <!-- モード表示枠を閉じる -->
 
                     <!-- お助けおじさん登場パネル（普段は隠しておく） -->
@@ -395,13 +411,13 @@
 
         // コイン補充ボタンが押されたときの処理を設定する
         refillBtn.addEventListener('click', function () {
-            // 所持コインを100枚増やす
-            coins += 100;
+            // 所持コインを100枚にリセットする
+            coins = 100;
             // 画面のコイン表示を更新する
             updateStatusUI();
-            // 補充完了メッセージを表示する
-            slotMsg.textContent = '🪙 コインを100枚補充しました！';
-        }); // コイン補充ボタンのイベントを終了する
+            // リセット完了メッセージを表示する
+            slotMsg.textContent = '🔄 コインの枚数を100枚にリセットしました！';
+        }); // コインリセットボタンのイベントを終了する
 
         // スタートボタン（スロットを回す）が押されたときの処理を設定する
         spinBtn.addEventListener('click', function () {
@@ -553,7 +569,7 @@
 
                 // もし押し順失敗後にすでに止めた絵柄と揃いそうなら別の絵柄にずらす
                 if (ojisanFailed) {
-                    // まだ止めていない最後のリールなどで誤って揃わないよう安全に絵柄を止める
+                    // まだ止めていない最后のリールなどで誤って揃わないよう安全に絵柄を止める
                     const fallback = ['🍇', '🦏', '🔔', '🤡'];
                     // 左・中の絵柄と被らない絵柄を選ぶ
                     const safeSym = fallback.find(function (s) {
@@ -655,6 +671,15 @@
 
                     // 最終的なコイン・払出・モード表示を画面に反映する
                     updateStatusUI(payout);
+
+                    // コインが500枚以上になったら秘密のコラム欄を解放する
+                    const secretColumn = document.getElementById('secret-column');
+                    const secretHint = document.getElementById('secret-hint');
+                    if (coins >= 500 && secretColumn.classList.contains('hidden')) {
+                        secretColumn.classList.remove('hidden');
+                        if (secretHint) secretHint.style.display = 'none';
+                        slotMsg.textContent += ' 🎉 コインが500枚到達！秘密のコラムが解放された！';
+                    }
                 } // 全リール停止チェックを終了する
             }); // ストップボタンのクリックイベントを終了する
         } // ストップボタン設定ループを終了する
